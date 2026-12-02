@@ -1,0 +1,48 @@
+@import "@fontsource/unifrakturcook/700.css";
+@import "@fontsource-variable/inter";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-bone text-ink font-sans antialiased; overflow-x: clip; }
+  ::selection { @apply bg-blood text-bone; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  section[id] { scroll-margin-top: 0; }
+  button { cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+}
+
+@layer components {
+  /* side gutter that also clears a phone's side bar */
+  .gx { padding-left: max(16px, 4vw, env(safe-area-inset-left, 0px)); padding-right: max(16px, 4vw, env(safe-area-inset-right, 0px)); }
+  /* the small print that runs around the whole site */
+  .micro { @apply text-[11px] font-medium uppercase leading-[1.35] tracking-[0.14em]; }
+  .gothic { @apply font-gothic font-bold; letter-spacing: 0; }
+  /* links: a line that draws in from the left */
+  .ln { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .45s cubic-bezier(.2,.8,.2,1); padding-bottom: 1px; }
+  .ln:hover, .ln[aria-current="true"] { background-size: 100% 1px; }
+  .no-bar { scrollbar-width: none; }
+  .no-bar::-webkit-scrollbar { display: none; }
+}
+
+/* with the custom cursor on, the system one hides over the page (never over text fields) */
+@media (pointer: fine) {
+  html.has-cursor, html.has-cursor * { cursor: none !important; }
+  html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
+}
+
+/* the hero's autoplay line: fills while a look is on, pauses with the carousel */
+@keyframes fillx { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.fill-run { transform-origin: left; animation: fillx var(--dur, 6s) linear both; }
+.paused .fill-run { animation-play-state: paused; }
+@keyframes spin { to { transform: rotate(1turn); } }
+.spin { animation: spin 16s linear infinite; }
+@keyframes drip { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 50.1% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+.drip { animation: drip 2.2s cubic-bezier(.7,0,.2,1) infinite; }
+@media (prefers-reduced-motion: reduce) { .spin, .drip { animation: none; } .fill-run { animation: none; transform: scaleX(1); } }
+
+/* the stand-in photo under the about film drifts slowly */
+@keyframes drift { from { transform: scale(1.04) translate(0, 0); } to { transform: scale(1.14) translate(-2%, 1.5%); } }
