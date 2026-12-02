@@ -65,6 +65,8 @@ function Film() {
   const ctaOpacity = useTransform(scrollYProgress, (v) => (calm ? 1 : progressAt(v, 0.78, 0.88)));
   const ctaY = useTransform(scrollYProgress, (v) => (calm ? 0 : (1 - progressAt(v, 0.78, 0.88)) * 18));
   const [failed, setFailed] = useState(false);
+  // the film starts muted (browsers only allow muted autoplay); the button turns the music on
+  const [sound, setSound] = useState(false);
   const inView = useInView(box, { margin: "200px 0px" });
   const video = useRef<HTMLVideoElement>(null);
 
@@ -75,6 +77,15 @@ function Film() {
     if (inView) v.play().catch(() => {});
     else v.pause();
   }, [inView, calm]);
+
+  const toggleSound = () => {
+    const v = video.current;
+    if (!v) return;
+    const on = !sound;
+    v.muted = !on;
+    if (on) v.play().catch(() => {});
+    setSound(on);
+  };
 
   return (
     <div ref={box} className="relative h-[220svh] bg-ink text-bone">
@@ -92,7 +103,7 @@ function Film() {
               preload="auto"
               onError={() => setFailed(true)}
               className="h-full w-full object-cover"
-              aria-hidden="true"
+              aria-label="Video promocional de Santo Ruido"
             />
           ) : (
             <img src={FILM_STILL} alt="" className="h-full w-full object-cover object-center motion-safe:animate-[drift_24s_ease-in-out_infinite_alternate]" />
@@ -106,9 +117,17 @@ function Film() {
           <span>(04) — About</span>
           <Timecode running={inView && !calm} />
         </div>
-        <div className="gx micro absolute inset-x-0 bottom-[5svh] flex justify-between text-bone/70">
+        <div className="gx micro absolute inset-x-0 bottom-[5svh] z-10 flex items-center justify-between gap-6 text-bone/70">
           <span>Culiacán · 24°48′ N 107°23′ O</span>
-          <span className="hidden sm:inline">Santo Ruido TV · Canal 01</span>
+          <span className="flex items-center gap-6">
+            <span className="hidden sm:inline">Santo Ruido TV · Canal 01</span>
+            {!failed && (
+              <button onClick={toggleSound} aria-pressed={sound} className="ln flex min-h-11 items-center gap-2 text-bone">
+                <SoundBars on={sound} />
+                {sound ? "Sonido: sí" : "Sonido: no"}
+              </button>
+            )}
+          </span>
         </div>
 
         {/* stacked gothic title + statement */}
@@ -263,6 +282,21 @@ function ScrollWord({
     <motion.span style={{ opacity, y }} className="inline-block">
       {word}
     </motion.span>
+  );
+}
+
+/** three small bars: still when muted, moving like a level meter when the music plays */
+function SoundBars({ on }: { on: boolean }) {
+  return (
+    <span className="flex h-3 items-end gap-[2px]" aria-hidden="true">
+      {[0.5, 1, 0.7].map((h, k) => (
+        <span
+          key={k}
+          className={`w-[2px] origin-bottom bg-current ${on ? "motion-safe:animate-[bars_0.9s_ease-in-out_infinite_alternate]" : ""}`}
+          style={{ height: on ? `${h * 100}%` : "25%", animationDelay: `${k * 0.15}s` }}
+        />
+      ))}
+    </span>
   );
 }
 

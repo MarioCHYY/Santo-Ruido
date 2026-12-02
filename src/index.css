@@ -46,3 +46,8 @@
 
 /* the stand-in photo under the about film drifts slowly */
 @keyframes drift { from { transform: scale(1.04) translate(0, 0); } to { transform: scale(1.14) translate(-2%, 1.5%); } }
+
+@keyframes bars {
+  from { transform: scaleY(0.35); }
+  to { transform: scaleY(1); }
+}
