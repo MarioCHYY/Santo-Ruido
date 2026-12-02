@@ -155,8 +155,14 @@ function Item({ p, k }: { p: Product; k: number }) {
       transition={{ duration: 0.8, ease: EASE_OUT, delay: Math.min(k, 6) * 0.06 }}
       className={`group shrink-0 snap-start ${RHYTHM[k % RHYTHM.length]}`}
     >
-      <Link to={`/producto/${p.id}`} className="relative block" aria-label={`${p.name}: ver la pieza`} draggable={false}>
-        <Photo shot={p.front} alt={`${p.name}, de frente`} className="!bg-ink" />
+      {/* on the home page the photos read as campaign, in black and white; pointing at a piece brings its colour back */}
+      <Link
+        to={`/producto/${p.id}`}
+        className="relative block [&_img]:grayscale [&_img]:transition-[filter] [&_img]:duration-700 group-hover:[&_img]:grayscale-0 group-focus-within:[&_img]:grayscale-0"
+        aria-label={`${p.name}: ver la pieza`}
+        draggable={false}
+      >
+        <Photo shot={p.look ?? p.front} alt={p.look ? `${p.name}, puesta` : `${p.name}, de frente`} className="!bg-ink" />
         {/* the back, wiping in over the front */}
         <div className="absolute inset-0 [clip-path:inset(100%_0_0_0)] transition-[clip-path] duration-700 ease-cut group-hover:[clip-path:inset(0_0_0_0)]">
           <Photo shot={p.back} fill alt={`${p.name}, de espalda`} className="!bg-ink" />

@@ -114,7 +114,7 @@ function Film() {
         {/* stacked gothic title + statement */}
         <div className="gx absolute inset-x-0 top-1/2 -translate-y-1/2">
           <div className="md:ml-[2vw]">
-            <h2 className="gothic text-[clamp(72px,min(14.8vw,20.5svh),224px)] leading-[0.83] text-blood">
+            <h2 className="gothic text-[clamp(72px,min(14.8vw,20.5svh),224px)] leading-[0.83] text-bone">
               <span className="block">
                 <ScrollLetters text="Santo" range={[0.02, 0.24]} progress={scrollYProgress} calm={calm} />
               </span>

@@ -70,6 +70,8 @@ export interface Product {
   front: Shot;
   back: Shot;
   extra: Shot[];
+  /** the Showroom photo: the piece worn, in a pose; only the pieces that already have one */
+  look?: Shot;
 }
 
 export interface Collection {
@@ -90,23 +92,30 @@ export const LOOKS: Look[] = [
   {
     n: "01", name: "Sudadera Vigilia", pieces: "Sudadera Vigilia, Pantalón Nave", price: 1890, product: "vigilia",
     note: "Felpa de 420 g, capucha honda, nombre bordado al frente.",
-    photo: { file: "hero-01.webp", shot: "Modelo con la Sudadera Vigilia, gafas oscuras, recortado sin fondo", ratio: "1/2" },
-    full: { file: "look-01.webp", shot: "Modelo con la Sudadera Vigilia, gafas oscuras, fondo negro", ratio: "2/3" },
+    photo: { file: "hero-m1.webp", shot: "Modelo de frente con la Sudadera Vigilia y el Pantalón Nave, manos en la bolsa, recortado sin fondo, B/N", ratio: "1/3" },
+    full: { file: "look-m1.webp", shot: "Modelo de frente con la Sudadera Vigilia y el Pantalón Nave, fondo gris de estudio, B/N", ratio: "9/16" },
     theme: { bg: "#DDD5C9", title: "#641F2B", text: "#171515", soft: "#5E5751" },
   },
   {
-    n: "02", name: "Abrigo Ermita", pieces: "Abrigo Ermita, Sudadera Coro, Pantalón Nave", price: 3490, product: "ermita",
-    note: "Gabardina larga, sin botones a la vista, solapa ancha.",
-    photo: { file: "hero-02.webp", shot: "Modelo de perfil con el Abrigo Ermita, recortado sin fondo", ratio: "1/2", pose: "coat" },
-    full: { file: "look-02.webp", shot: "Modelo de perfil con el Abrigo Ermita, fondo negro", ratio: "2/3", pose: "coat" },
+    n: "02", name: "Sudadera Cripta", pieces: "Sudadera Cripta, Pantalón Atrio", price: 2090, product: "cripta",
+    note: "Manga doble: una larga que asoma debajo de una corta. Felpa de 380 g.",
+    photo: { file: "hero-m2.webp", shot: "Modelo de tres cuartos con la Sudadera Cripta y el Pantalón Atrio, volteando sobre el hombro, recortada sin fondo, B/N", ratio: "1/5" },
+    full: { file: "look-m2.webp", shot: "Modelo de tres cuartos con la Sudadera Cripta y el Pantalón Atrio, fondo gris de estudio, B/N", ratio: "9/16" },
     theme: { bg: "#641F2B", title: "#DDD5C9", text: "#DDD5C9", soft: "rgba(221,213,201,.72)" },
   },
   {
-    n: "03", name: "Chamarra Tizne", pieces: "Chamarra Tizne, Playera Letanía, Pantalón Nave", price: 2690, product: "tizne",
-    note: "Adelanto del Drop 02 «Ceniza»: lona encerada, cuatro bolsas, sale el viernes.",
-    photo: { file: "hero-03.webp", shot: "Modelo con la Chamarra Tizne, gafas oscuras, recortado sin fondo", ratio: "1/2" },
-    full: { file: "look-03.webp", shot: "Modelo con la Chamarra Tizne, gafas oscuras, fondo negro", ratio: "2/3" },
+    n: "03", name: "Abrigo Ermita", pieces: "Abrigo Ermita, Sudadera Coro, Pantalón Nave", price: 3490, product: "ermita",
+    note: "Abrigo largo de lana a la rodilla, sin botones a la vista, solapa ancha.",
+    photo: { file: "hero-m3.webp", shot: "Modelo caminando hacia la cámara con el Abrigo Ermita abierto, recortado sin fondo, B/N", ratio: "1/2", pose: "coat" },
+    full: { file: "look-m3.webp", shot: "Modelo caminando con el Abrigo Ermita abierto, fondo gris de estudio, B/N", ratio: "9/16", pose: "coat" },
     theme: { bg: "#9B9189", title: "#641F2B", text: "#171515", soft: "rgba(23,21,21,.72)" },
+  },
+  {
+    n: "04", name: "Chamarra Penitente", pieces: "Chamarra Penitente, Playera Salmo, Pantalón Claustro", price: 2890, product: "penitente",
+    note: "Bomber acolchada de nylon mate, cuello alto y la cruz bordada en la espalda.",
+    photo: { file: "hero-m4.webp", shot: "Modelo de espaldas con la Chamarra Penitente y el Pantalón Claustro, recortado sin fondo, B/N", ratio: "2/7" },
+    full: { file: "look-m4.webp", shot: "Modelo de espaldas con la Chamarra Penitente, fondo gris de estudio, B/N", ratio: "9/16", pose: "back" },
+    theme: { bg: "#5E5751", title: "#DDD5C9", text: "#DDD5C9", soft: "rgba(221,213,201,.74)" },
   },
 ];
 
@@ -132,6 +141,9 @@ const CARE: Record<string, string[]> = {
   lona: ["Limpiar con trapo húmedo", "No meter a la lavadora", "Secar al aire"],
 };
 
+/** pieces whose full set is in /public/fotos: pose, frente, espalda, lado, detalle */
+const POSED = ["vigilia", "cripta", "visperas", "nave", "atrio", "claustro", "ermita", "penitente", "salmo", "rito", "relicario", "rosario"];
+
 let count = 0;
 const item = (
   id: string, name: string, kind: Kind, drop: Drop, price: number, colours: Colour[], fit: string, fabric: string,
@@ -142,15 +154,16 @@ const item = (
   const n = String(++count).padStart(2, "0");
   const backdrop = drop === "liturgia" ? "fondo liso color hueso" : "fondo negro, luz dura lateral";
   return {
-    id, n, name, kind, drop, price, colour: colours[0].name, colours, fit, fabric, text, details, label,
+    id, n, name, kind, drop, price, colour: colours[0].name, colours: colours.slice(0, 1) /* only the colour that has photos */, fit, fabric, text, details, label,
     sizes: kind === "Accesorios" ? ONE : SIZES,
     care: CARE[care],
     front: { file: `${id}-frente.webp`, shot: `${name}: ${shot.front}, ${backdrop}`, ratio: "3/4", pose: shot.pose ?? "front" },
     back: { file: `${id}-espalda.webp`, shot: `${name}: ${shot.back}, ${backdrop}`, ratio: "3/4", pose: "back" },
     extra: [
+      { file: `${id}-lado.webp`, shot: `${name}: de perfil, ${backdrop}`, ratio: "3/4", pose: shot.pose ?? "front" },
       { file: `${id}-detalle.webp`, shot: `${name}: detalle de la tela y las costuras, de muy cerca`, ratio: "3/4", pose: "detail" },
-      { file: `${id}-puesta.webp`, shot: `${name}: puesta, plano de cuerpo completo, ${backdrop}`, ratio: "3/4", pose: shot.pose ?? "front" },
     ],
+    look: POSED.includes(id) ? { file: `${id}-pose.webp`, shot: `${name}: puesta, en pose, ${backdrop}`, ratio: "3/4", pose: shot.pose ?? "front" } : undefined,
     ...extra,
   };
 };
@@ -164,7 +177,7 @@ export const shotIn = (p: Product, colour: Colour, side: "front" | "back"): Shot
 
 export const STORE: Product[] = [
   // ── Drop 01 «Vigilia», otoño–invierno 2026
-  item("vigilia", "Sudadera Vigilia", "Sudaderas", "vigilia", 1890, [C.negro, C.vino], "Oversize", "Felpa 420 g", "felpa",
+  item("vigilia", "Sudadera Vigilia", "Sudaderas", "vigilia", 1890, [C.vino, C.negro], "Oversize", "Felpa 420 g", "felpa",
     "Felpa pesada con capucha honda de doble capa y el nombre bordado al frente, tono sobre tono. Pensada para usarse grande: si dudas, toma tu talla de siempre.",
     ["Capucha de doble capa", "Nombre bordado al frente, tono sobre tono", "Puños y cintura de rib 2×2", "Hombro caído"],
     "Para el que se quedó despierto cuidando a los suyos.", { front: "puesta, de frente, capucha arriba", back: "de espaldas" }, { soldOut: ["XS"], low: ["XXL"], isNew: true }),
@@ -184,7 +197,7 @@ export const STORE: Product[] = [
     "Pantalón recto de tiro alto con pinza al frente. El más formal del drop, para usar con la sudadera encima.",
     ["Una pinza al frente", "Bastilla ancha de 5 cm", "Bolsas traseras de ojal"],
     "Para esperar afuera, sin prisa.", { front: "cuerpo completo, de frente", back: "de lado" }),
-  item("claustro", "Pantalón Claustro", "Pantalones", "vigilia", 1590, [C.negro, C.hueso], "Amplio, carpintero", "Lona 12 oz", "gabardina",
+  item("claustro", "Pantalón Claustro", "Pantalones", "vigilia", 1590, [C.hueso, C.negro], "Amplio, carpintero", "Lona 12 oz", "gabardina",
     "Pantalón carpintero de lona con rodillas reforzadas y presilla para martillo. Se ablanda con cada lavada.",
     ["Rodillas de doble lona", "Presilla lateral", "Costuras triples"],
     "Hecho para trabajar con las manos.", { front: "cuerpo completo, de frente", back: "de espaldas" }, { low: ["M"] }),
@@ -192,15 +205,15 @@ export const STORE: Product[] = [
     "Gabardina larga sin botones a la vista: cierra con broches escondidos bajo la solapa ancha. La pieza que se pone encima de todo el drop.",
     ["Broches ocultos", "Solapa ancha de 11 cm", "Forro de satín negro", "Abertura trasera"],
     "Un lugar a donde irte, aunque sea por dentro.", { front: "cuerpo completo, de frente", back: "de espaldas, caída del abrigo", pose: "coat" }, { isNew: true }),
-  item("penitente", "Chamarra Penitente", "Abrigos", "vigilia", 2890, [C.negro, C.vino], "Corta, acolchada", "Nylon acolchado", "nylon",
+  item("penitente", "Chamarra Penitente", "Abrigos", "vigilia", 2890, [C.vino, C.negro], "Corta, acolchada", "Nylon acolchado", "nylon",
     "Bomber acolchada de nylon mate con cuello alto y cruz bordada en la espalda, a la altura de los omóplatos.",
     ["Cuello alto con cierre", "Cruz bordada en la espalda", "Bolsillo interior con cierre"],
     "Para cargar con lo tuyo, ligero.", { front: "puesta, de frente, cuello cerrado", back: "de espaldas, la cruz bordada" }, { isNew: true }),
-  item("salmo", "Playera Salmo", "Playeras", "vigilia", 690, [C.negro, C.hueso], "Oversize", "Algodón 240 g", "algodon",
+  item("salmo", "Playera Salmo", "Playeras", "vigilia", 690, [C.hueso, C.negro], "Oversize", "Algodón 240 g", "algodon",
     "Algodón grueso de cuello alto. En la espalda, el salmo de la casa impreso en letra gótica: «Del ruido me hice casa».",
     ["Cuello de rib de 3 cm", "Estampado en la espalda, tinta al agua", "Hombro caído"],
     "Del ruido me hice casa.", { front: "puesta, de frente", back: "de espaldas, el salmo impreso" }),
-  item("rito", "Gorra Rito", "Accesorios", "vigilia", 590, [C.negro, C.vino], "Ajustable", "Sarga de algodón", "algodon",
+  item("rito", "Gorra Rito", "Accesorios", "vigilia", 590, [C.vino, C.negro], "Ajustable", "Sarga de algodón", "algodon",
     "Gorra de seis gajos con la cruz bordada al frente y la hebilla de metal atrás.",
     ["Cruz bordada al frente", "Hebilla de metal", "Visera precurveada"],
     "Todos los días, igual.", { front: "puesta, plano de hombros", back: "de espaldas, el ajuste" }),

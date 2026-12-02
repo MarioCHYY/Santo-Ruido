@@ -3,3 +3,6 @@ dist
 .DS_Store
 *.local
 entregables/
+node_modules.nosync
+untitled folder/
+vite.config.ts.timestamp-*

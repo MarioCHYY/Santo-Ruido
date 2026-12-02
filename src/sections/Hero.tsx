@@ -78,13 +78,13 @@ export default function Hero({ onMenu, menuOpen }: { onMenu: () => void; menuOpe
         </motion.h1>
       </motion.div>
 
-      {/* the model: out to the right, the next one in from the left */}
-      <motion.div style={{ x: px }} className="absolute inset-x-0 bottom-[10svh] top-[19svh] z-20 md:bottom-0 md:top-[10svh]">
+      {/* the model: big, the centre of the page, cut off by the bottom edge like a campaign crop; out to the right, the next one in from the left */}
+      <motion.div style={{ x: px }} className="absolute inset-x-0 top-[14svh] z-20 h-[108svh] md:top-[8svh] md:h-[178svh]">
         <AnimatePresence initial={false} custom={dir}>
           <motion.div
             key={look.n}
             custom={dir}
-            className="absolute inset-0 flex items-end justify-center [mask-image:linear-gradient(to_bottom,#000_88%,transparent)] md:[mask-image:none]"
+            className="absolute inset-0 flex items-start justify-center [mask-image:linear-gradient(to_bottom,#000_62%,transparent_79%)] md:[mask-image:none]"
             variants={{
               enter: (d: number) => ({ x: d > 0 ? "-100vw" : "100vw" }),
               show: { x: "0vw" },
@@ -99,7 +99,7 @@ export default function Hero({ onMenu, menuOpen }: { onMenu: () => void; menuOpe
               <motion.img
                 src={`/fotos/${look.photo.file}`}
                 alt={`Look ${look.n}: ${look.pieces}`}
-                className="h-full w-auto max-w-none select-none object-contain object-bottom"
+                className="h-full w-auto max-w-none select-none object-contain object-top"
                 draggable={false}
                 initial={{ y: 40, scale: 0.98 }}
                 animate={{ y: 0, scale: 1 }}
@@ -137,10 +137,10 @@ export default function Hero({ onMenu, menuOpen }: { onMenu: () => void; menuOpe
       </div>
 
       {/* editorial note, to the right of the model */}
-      <div className="absolute left-[calc(50%+19vw)] top-[48svh] z-20 hidden w-[min(220px,14vw)] lg:block">
+      <div className="absolute left-[calc(50%+24vw)] top-[48svh] z-40 hidden w-[min(200px,13vw)] lg:block">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={look.n} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.45, ease: EASE_OUT }}>
-            <p className="gothic text-[26px] leading-none">{look.n === "03" ? "Ceniza" : "Vigilia"}</p>
+            <p className="gothic text-[26px] leading-none">{look.product === "tizne" ? "Ceniza" : "Vigilia"}</p>
             <p className="mt-3 text-[12px] leading-[1.5]" style={{ color: th.soft }}>{look.note}</p>
           </motion.div>
         </AnimatePresence>
